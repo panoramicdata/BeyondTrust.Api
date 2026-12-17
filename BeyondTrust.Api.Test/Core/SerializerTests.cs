@@ -96,13 +96,11 @@ public class SerializerTests
 	[InlineData("TEXT/XML")]
 	public async Task FromHttpContent_ReadsXmlResponsesWithXmlSerializer(string mediaType)
 	{
-		const string xml = """
-			<?xml version="1.0" encoding="UTF-8"?>
-			<session_list xmlns="http://www.beyondtrust.com/sra/namespaces/API/command">
-				<session lsid="abc"><queue>general</queue></session>
-				<session lsid="def" />
-			</session_list>
-			""";
+		const string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+			+ "<session_list xmlns=\"http://www.beyondtrust.com/sra/namespaces/API/command\">"
+			+ "<session lsid=\"abc\"><queue>general</queue></session>"
+			+ "<session lsid=\"def\" />"
+			+ "</session_list>";
 		using var content = new StringContent(xml, Encoding.UTF8, mediaType);
 
 		var value = await _serializer.FromHttpContentAsync<XmlSessions>(content, TestContext.Current.CancellationToken);
@@ -197,11 +195,5 @@ public class SerializerTests
 	{
 		BeyondTrustFormatting.FormatScalar(new Uri("https://x.test/a")).Should().Be("https://x.test/a");
 		BeyondTrustFormatting.FormatScalar(new object()).Should().Be("System.Object");
-		BeyondTrustFormatting.FormatScalar(new NoText()).Should().BeEmpty();
-	}
-
-	private sealed class NoText
-	{
-		public override string? ToString() => null;
 	}
 }

@@ -19,7 +19,7 @@ public sealed class RsRealTimeStateClient : IAsyncDisposable
 	private readonly IRealTimeSocket _socket;
 	private readonly RealTimeStateProtocol _protocol;
 
-	private RsRealTimeStateClient(IRealTimeSocket socket, RealTimeStateProtocol protocol, DateTimeOffset? serverTime)
+	internal RsRealTimeStateClient(IRealTimeSocket socket, RealTimeStateProtocol protocol, DateTimeOffset? serverTime)
 	{
 		_socket = socket;
 		_protocol = protocol;

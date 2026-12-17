@@ -24,12 +24,16 @@ public class RealTimeStateTests
 
 		public Task SendAsync(string text, CancellationToken cancellationToken)
 		{
+			cancellationToken.ThrowIfCancellationRequested();
 			Sent.Add(text);
 			return Task.CompletedTask;
 		}
 
 		public Task<string?> ReceiveAsync(CancellationToken cancellationToken)
-			=> Task.FromResult(_incoming.Count > 0 ? _incoming.Dequeue() : null);
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return Task.FromResult(_incoming.Count > 0 ? _incoming.Dequeue() : null);
+		}
 
 		public ValueTask DisposeAsync()
 		{
@@ -44,6 +48,7 @@ public class RealTimeStateTests
 
 		public Task<IRealTimeSocket> ConnectAsync(Uri uri, CancellationToken cancellationToken)
 		{
+			cancellationToken.ThrowIfCancellationRequested();
 			Uri = uri;
 			return Task.FromResult<IRealTimeSocket>(socket);
 		}
@@ -210,7 +215,7 @@ public class RealTimeStateTests
 
 	[Theory]
 	[InlineData("https://support.example.test/", "wss://support.example.test/nw")]
-	[InlineData("http://support.example.test:8080/", "ws://support.example.test:8080/nw")]
+	[InlineData("http://support.example.test:8080/", "ws://support.example.test:8080/nw")] // nosemgrep: asserts the plain-http mapping a caller opts into
 	[InlineData("https://proxy.test/rs/", "wss://proxy.test/rs/nw")]
 	public void SocketUri_IsNwOnTheApplianceOverWebSocket(string baseAddress, string expected)
 		=> RsRealTimeStateClient.SocketUri(new Uri(baseAddress)).Should().Be(new Uri(expected));

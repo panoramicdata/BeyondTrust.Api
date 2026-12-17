@@ -21,7 +21,7 @@ internal static class BeyondTrustFormatting
 				? new DateTimeOffset(moment)
 				: new DateTimeOffset(DateTime.SpecifyKind(moment, DateTimeKind.Utc))),
 			IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-			_ => value.ToString() ?? string.Empty
+			_ => string.Concat(value)
 		};
 
 	/// <summary>
