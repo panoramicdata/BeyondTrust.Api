@@ -215,7 +215,8 @@ public class RealTimeStateTests
 
 	[Theory]
 	[InlineData("https://support.example.test/", "wss://support.example.test/nw")]
-	[InlineData("http://support.example.test:8080/", "ws://support.example.test:8080/nw")] // nosemgrep: asserts the plain-http mapping a caller opts into
+	// Asserts the plain-http mapping a caller opts into with an http BaseUrl.
+	[InlineData("http://support.example.test:8080/", "ws://support.example.test:8080/nw")] // nosemgrep
 	[InlineData("https://proxy.test/rs/", "wss://proxy.test/rs/nw")]
 	public void SocketUri_IsNwOnTheApplianceOverWebSocket(string baseAddress, string expected)
 		=> RsRealTimeStateClient.SocketUri(new Uri(baseAddress)).Should().Be(new Uri(expected));
