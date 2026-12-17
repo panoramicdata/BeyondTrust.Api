@@ -78,24 +78,30 @@ internal sealed class ClientCredentialsAuthenticator(HttpMessageInvoker sender, 
 		{
 			using var document = JsonDocument.Parse(body);
 			var root = document.RootElement;
-			if (root.ValueKind != JsonValueKind.Object
-				|| !root.TryGetProperty("access_token", out var token)
-				|| token.ValueKind != JsonValueKind.String
-				|| string.IsNullOrWhiteSpace(token.GetString()))
-			{
-				throw new InvalidOperationException("The token endpoint returned no access_token.");
-			}
-
-			DateTimeOffset? expiresAt = root.TryGetProperty("expires_in", out var expiresIn) && expiresIn.ValueKind == JsonValueKind.Number
-				? now.AddSeconds(expiresIn.GetDouble())
-				: null;
-			return new Credential(token.GetString()!, expiresAt);
+			return new Credential(AccessToken(root), ExpiresAt(root, now));
 		}
 		catch (JsonException exception)
 		{
 			throw new InvalidOperationException("The token endpoint did not return JSON.", exception);
 		}
 	}
+
+	private static string AccessToken(JsonElement root)
+	{
+		var token = root.ValueKind == JsonValueKind.Object
+			&& root.TryGetProperty("access_token", out var element)
+			&& element.ValueKind == JsonValueKind.String
+				? element.GetString()
+				: null;
+		return string.IsNullOrWhiteSpace(token)
+			? throw new InvalidOperationException("The token endpoint returned no access_token.")
+			: token;
+	}
+
+	private static DateTimeOffset? ExpiresAt(JsonElement root, DateTimeOffset now)
+		=> root.TryGetProperty("expires_in", out var expiresIn) && expiresIn.ValueKind == JsonValueKind.Number
+			? now.AddSeconds(expiresIn.GetDouble())
+			: null;
 
 	private List<KeyValuePair<string, string>> Fields()
 	{
